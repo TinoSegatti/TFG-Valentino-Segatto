@@ -61,7 +61,7 @@ management:
 
 reforma:
   jwt:
-    secret: ${JWT_SECRET:dev_jwt_secret_minimo_64_caracteres_para_desarrollo_local_reforma_2026}
+    secret: ${JWT_SECRET}
     expiration-hours: 24
   auth:
     # Cache in-memory del token_version (revocación de sesiones): evita 1 query a la BD por
@@ -74,7 +74,7 @@ reforma:
     habilitado: ${RATELIMIT_HABILITADO:true}
   ml:
     base-url: ${ML_BASE_URL:http://localhost:8081}
-    secret: ${JWT_ML_SECRET:dev_ml_jwt_secret_minimo_64_caracteres_compartido_domain_ml}
+    secret: ${JWT_ML_SECRET}
   frontend-url: ${FRONTEND_URL:http://localhost:4200}
   # Modo de envío de email: "log" (default, escribe el enlace en el log) o "smtp" (envío real).
   email:

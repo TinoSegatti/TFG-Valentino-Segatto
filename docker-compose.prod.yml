@@ -1,0 +1,57 @@
+# Override de producción (etapa de testing). Uso en el servidor:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Solo Caddy publica puertos (80/443); el resto queda en la red interna de Docker.
+# Caddy reemplaza el X-Forwarded-For del cliente por su IP real, así que el rate limit
+# y la auditoría no se pueden engañar mientras web no se exponga directo.
+services:
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}
+
+  redis:
+    ports: !reset []
+    restart: unless-stopped
+
+  api-domain:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?falta JWT_SECRET}
+      JWT_ML_SECRET: ${JWT_ML_SECRET:?falta JWT_ML_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL:?falta FRONTEND_URL}
+      MP_BACK_URL_BASE: ${FRONTEND_URL}
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+
+  api-ml:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-reforma}:${POSTGRES_PASSWORD:?falta POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-reforma}
+      JWT_ML_SECRET: ${JWT_ML_SECRET:?falta JWT_ML_SECRET}
+
+  web:
+    ports: !reset []
+    restart: unless-stopped
+    environment: !reset {}
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO:?falta DOMINIO}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - web
+
+volumes:
+  caddy_data:

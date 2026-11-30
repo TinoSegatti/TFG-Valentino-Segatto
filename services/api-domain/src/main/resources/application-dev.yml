@@ -10,3 +10,11 @@ logging:
   level:
     com.reforma: DEBUG
     org.springframework.security: INFO
+
+# Defaults solo para dev: fuera de este perfil JWT_SECRET/JWT_ML_SECRET son obligatorios
+# (la app no bootea sin ellos en vez de firmar con un secret publicado en el repo).
+reforma:
+  jwt:
+    secret: ${JWT_SECRET:dev_jwt_secret_minimo_64_caracteres_para_desarrollo_local_reforma_2026}
+  ml:
+    secret: ${JWT_ML_SECRET:dev_ml_jwt_secret_minimo_64_caracteres_compartido_domain_ml}
